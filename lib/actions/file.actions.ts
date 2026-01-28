@@ -29,15 +29,17 @@ export const uploadFile = async ({
       ID.unique(),
       inputFile,
     );
-
+    
     const fileDocument = {
-      name: bucketFile.name,
+      fileName: bucketFile.name,
       url: constructFileUrl(bucketFile.$id),
       extension: getFileType(bucketFile.name).extension,
       size: bucketFile.sizeOriginal,
       userId: ownerId,
       accountId,
+      uploadedAt: new Date().toISOString(),
       bucketFileId: bucketFile.$id,
+      fileId: bucketFile.$id,
     };
 
     const newFile = await databases
