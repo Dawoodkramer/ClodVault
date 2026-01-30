@@ -3,7 +3,7 @@
 import { createAdminClient, createSessionClient } from "@/lib/appwrite";
 import { InputFile } from "node-appwrite/file";
 import { appwriteConfig } from "@/lib/appwrite/config";
-import { ID, Models, Query } from "node-appwrite";
+import { ID, Models, Permission, Query, Role } from "node-appwrite";
 import { constructFileUrl, getFileType, parseStringify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/actions/user.actions";
@@ -28,6 +28,10 @@ export const uploadFile = async ({
       appwriteConfig.bucketId,
       ID.unique(),
       inputFile,
+      [Permission.read(Role.user(ownerId)),
+        Permission.update(Role.user(ownerId)),
+        Permission.delete(Role.user(ownerId)),
+      ],
     );
     
     const fileDocument = {
@@ -70,7 +74,7 @@ const createQueries = (
 ) => {
   const queries = [Query.equal("userId", [currentUser.$id])];
 
-  if (searchText) queries.push(Query.contains("name", searchText));
+  if (searchText) queries.push(Query.contains("fileName", searchText));
   if (limit) queries.push(Query.limit(limit));
 
   if (sort) {
@@ -127,7 +131,7 @@ export const renameFile = async ({
       appwriteConfig.filesCollectionId,
       fileId,
       {
-        name: newName,
+        fileName: newName,
       },
     );
 
